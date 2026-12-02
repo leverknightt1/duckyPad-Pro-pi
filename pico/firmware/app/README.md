@@ -14,4 +14,4 @@ Local edits (search for `RP2350`):
 Not copied, because they are hardware-specific and rewritten in `../port`:
 `input_task.c` (active-low matrix with a sixth row for the aux buttons),
 `sd_task.c` (SD over SPI with FatFs), `bluetooth_task.c` and `esp_hid_gap.c`
-(Bluetooth is stubbed until the CYW43439 port).
+(rewritten on BTstack in `../bt/`, or stubbed in version 1).

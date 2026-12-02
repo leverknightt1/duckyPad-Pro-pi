@@ -9,7 +9,7 @@ cmake_minimum_required(VERSION 3.13)
 
 set(PICO_BOARD pico2_w CACHE STRING "Board type")
 set(PICO_PLATFORM rp2350-arm-s CACHE STRING "Platform")
-option(DP_ENABLE_BT "Build Bluetooth LE HID support (CYW43439, not yet implemented)" OFF)
+option(DP_ENABLE_BT "Build Bluetooth LE HID support on the Pico 2 W's CYW43439 (version 2)" OFF)
 option(DP_OTA_TBYB "Mark the image try-before-you-buy so a bad SD-card update rolls back (needs the A/B partition table)" OFF)
 
 include(FetchContent)
@@ -80,7 +80,8 @@ add_executable(dpp_rp2350
     port/sd_task.c
     port/hw_config.c
     port/usb_msc.c
-    port/bluetooth_stub.c
+    $<$<NOT:$<BOOL:${DP_ENABLE_BT}>>:port/bluetooth_stub.c>
+    $<$<BOOL:${DP_ENABLE_BT}>:bt/bluetooth_task.c>
 )
 
 pico_generate_pio_header(dpp_rp2350 ${CMAKE_CURRENT_LIST_DIR}/port/ws2812.pio)
@@ -124,6 +125,13 @@ target_link_libraries(dpp_rp2350
     FreeRTOS-Kernel-Heap4
     no-OS-FatFS-SD-SDIO-SPI-RPi-Pico
 )
+
+if (DP_ENABLE_BT)
+    target_link_libraries(dpp_rp2350 pico_cyw43_arch_sys_freertos pico_btstack_ble pico_btstack_cyw43)
+    target_compile_definitions(dpp_rp2350 PRIVATE CYW43_LWIP=0 CYW43_ENABLE_BLUETOOTH=1)
+    pico_btstack_make_gatt_header(dpp_rp2350 PRIVATE ${CMAKE_CURRENT_LIST_DIR}/bt/duckypad.gatt)
+    set_target_properties(dpp_rp2350 PROPERTIES OUTPUT_NAME dpp_rp2350_bt)
+endif()
 
 pico_set_program_name(dpp_rp2350 "duckyPad Pro (RP2350)")
 pico_enable_stdio_usb(dpp_rp2350 0)

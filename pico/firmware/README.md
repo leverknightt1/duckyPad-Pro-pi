@@ -27,6 +27,13 @@ and carlk3's no-OS-FatFS-SD-SDIO-SPI-RPi-Pico at pinned versions. To use
 local copies instead, set `PICO_SDK_PATH`, `FREERTOS_KERNEL_PATH` and/or
 `FATFS_SD_PATH`.
 
+Two versions:
+
+| Version | Configure | Output |
+|---|---|---|
+| 1: USB only | `cmake -B build -G Ninja` | `build/dpp_rp2350.uf2` |
+| 2: USB + Bluetooth LE | `cmake -B build-bt -G Ninja -DDP_ENABLE_BT=ON` | `build-bt/dpp_rp2350_bt.uf2` |
+
 Output: `build/dpp_rp2350.uf2` (drag onto the Pico in BOOTSEL mode) and
 `build/dpp_rp2350.bin` (for SD-card updates, see below).
 
@@ -62,12 +69,20 @@ into the other partition and reboots into it. Configure with
   SD library's bus lock for each transfer.
 - **USB:** TinyUSB, the same HID report layout and HID+MSC "USB drive" mode as upstream.
 - **Clock:** the AON timer keeps time across software reboots, like the ESP32 RTC.
-- **Bluetooth:** stubbed (`port/bluetooth_stub.c`). The settings menu still
-  shows the option. The CYW43439 port goes behind `-DDP_ENABLE_BT=ON`.
+- **Bluetooth (version 2 only):** BLE HID over GATT on the CYW43439 with
+  BTstack (`bt/`). It behaves like upstream: it advertises as "duckyPad Pro",
+  pairs with LE Secure Connections and shows the 6-digit code on the OLED,
+  sends keyboard, media-key and mouse reports, and receives the keyboard LED
+  state. "Use BT" Never/Always/Auto works as upstream. Bonds are stored in the
+  last flash sectors, and the settings menu's erase option wipes them. The
+  radio and BTstack run on core 0. Version 1 uses `port/bluetooth_stub.c`.
 
 ## Status
 
-The firmware builds and links (about 200 KB of flash and 300 KB of RAM,
-including a 160 KB FreeRTOS heap). It has **not yet run on hardware**. The
+Both versions build and link. Version 1 uses about 200 KB of flash, and
+version 2 about 550 KB, including the CYW43439 firmware. Both use about
+300 KB of RAM, including a 160 KB FreeRTOS heap. It has **not yet run on hardware**. The
 first things to check on a Pico 2 W are the OLED, the key matrix scan, USB
-enumeration and the SD mount.
+enumeration and the SD mount. For version 2: pairing from a PC or phone,
+typing over Bluetooth, reconnecting after a power cycle, and Auto mode
+falling back to Bluetooth when there's no USB host.

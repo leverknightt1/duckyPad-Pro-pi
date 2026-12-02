@@ -64,7 +64,12 @@ esp_err_t esp_read_mac(uint8_t *mac, esp_mac_type_t type)
 }
 
 esp_err_t nvs_flash_init(void) { return ESP_OK; }
+#if DP_ENABLE_BT
+void dp_bt_erase_bonds(void);
+esp_err_t nvs_flash_erase(void) { dp_bt_erase_bonds(); return ESP_OK; }
+#else
 esp_err_t nvs_flash_erase(void) { return ESP_OK; }
+#endif
 
 /* ---------------- LEDC -> PWM (buzzer) ---------------- */
 static uint32_t ledc_freq = 1000;
