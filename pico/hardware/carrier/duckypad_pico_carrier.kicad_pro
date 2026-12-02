@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "filename": "duckypad_pico_carrier.kicad_pro",
+    "version": 1
+  },
+  "sheets": [
+    [
+      "2cb91534-979e-5d94-b58a-e0956b35f4bd",
+      ""
+    ],
+    [
+      "800d55ed-1384-5e42-bc9a-25deeab16478",
+      "MCU, power and AUX port"
+    ],
+    [
+      "5d88cd1a-fb94-5d7e-8cfc-6397225197f5",
+      "Key matrix and RGB LEDs"
+    ],
+    [
+      "88f6b269-020d-51fa-bac6-c025510c8bf8",
+      "OLED, SD card, encoders and aux buttons"
+    ]
+  ],
+  "schematic": {
+    "drawing": {},
+    "legacy_lib_dir": "",
+    "legacy_lib_list": []
+  },
+  "boards": [],
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "text_variables": {}
+}
