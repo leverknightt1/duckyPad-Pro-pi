@@ -9,14 +9,61 @@ buttons. No firmware changes are needed.
 
 ![front](preview_front.png)
 
-- **Size:** 96 x 156 mm, 2 layers. The board is routed, and KiCad DRC reports
-  0 errors and 0 unconnected pads.
-- **Parts:** all through-hole, so it is easy to hand-solder.
-- **Design files:** schematic `duckypad_pico_breakout_schematic.pdf`, layout
-  `duckypad_pico_breakout_pcb.pdf`.
-- **For the fab:**
-  - `fab/duckypad_pico_breakout_gerbers.zip`: upload as-is to JLCPCB or PCBWay.
-  - `fab/duckypad_pico_breakout_bom.csv`: parts list.
+- **Board:** 96 x 156 mm, 2 layers, revision P2. Designed to be assembled by
+  JLCPCB.
+- **Back (SMD side):** the parts are on the back, so only one SMT side is
+  needed:
+  - 20 Kailh hot-swap sockets
+  - 24 SOD-123 diodes
+  - 0805 resistors and capacitors
+- **Front (through-hole):** the encoders, the -/+ buttons and the ribbon
+  header.
+- **Key switches:** these are not soldered. Any MX-style switch, 3-pin or
+  5-pin, pushes into the sockets.
+- **Design-rule check:** KiCad DRC shows 0 errors and 0 unconnected pads.
+
+## Ordering it assembled from JLCPCB
+
+Files are in `fab/`:
+
+| File | Upload it as |
+|---|---|
+| `duckypad_pico_breakout_gerbers.zip` | Gerber file (the board) |
+| `duckypad_pico_breakout_bom_jlcpcb.csv` | BOM |
+| `duckypad_pico_breakout_cpl_jlcpcb.csv` | CPL / pick-and-place |
+
+1. Go to jlcpcb.com and choose "Order now". Upload the Gerber zip.
+2. Set the board options:
+   - Layers: 2
+   - Quantity: 5 (or more)
+   - Any color
+   - Surface finish: HASL is fine
+   - Thickness: 1.6 mm
+3. Turn on **PCB Assembly**:
+   - Choose **Standard** (needed for the through-hole parts).
+   - Choose **Bottom side**, because the SMD parts are on the back.
+   - Set the quantity.
+4. Upload the BOM and CPL files when asked. JLCPCB matches the LCSC numbers and
+   shows stock and price for each line.
+5. Check these lines in the part-matching step:
+
+   | Part | LCSC number | What to check |
+   |---|---|---|
+   | Encoders | C370986 | It's an Alps EC11E with a push switch. If it's out of stock, pick any EC11-footprint encoder **with switch** and a 20 mm shaft. |
+   | Tact switches | C381024 | It's a 6x6 mm through-hole switch. Any 6x6 THT 4-pin switch fits, at whatever height you like. |
+   | Box header | C3406 | It's a 2x8 shrouded header at 2.54 mm. |
+
+   The hot-swap sockets (C2803348) are an extended part. The diodes, resistors
+   and capacitors are JLCPCB basic parts.
+6. Check the placement preview:
+   - **Diodes:** the band (cathode) must sit on pad 1. In the KiCad
+     footprint, pad 1 is the square side. If any diode or socket shows up
+     rotated 180 degrees, rotate it in the preview tool before you confirm.
+     This is common and costs nothing to fix.
+   - **Hot-swap sockets:** each socket's two metal tabs must line up with the
+     two square pads beside each key.
+
+You still supply the key switches and keycaps, the ribbon cable and the Pico.
 
 ## Ribbon header to Pico 2 W
 
@@ -51,27 +98,25 @@ pull-ups, because the firmware enables the Pico's internal ones. The only thing
 
 ## Parts
 
-| Qty | Part |
-|---|---|
-| 20 | MX-style key switches (3-pin or 5-pin) |
-| 24 | 1N4148 diodes, DO-35 |
-| 4 | 10k resistors (1/4 W) |
-| 4 | 5.1k resistors (1/4 W) |
-| 4 | 100 nF ceramic capacitors, 2.5 mm pitch |
-| 2 | Rotary encoders with push switch, 12 mm (Alps EC12E, Bourns PEC12R or EC11) |
-| 2 | 6x6 mm tactile switches |
-| 1 | 2x8 box header (or 2x8 pin header) |
-| 4 | M3 standoffs (optional) |
-
-Diode direction: the key diodes have their cathode (band) next to the "K" mark,
-on the switch side. The anode goes to the row. This is the reverse of the
-original duckyPad, as on the carrier.
+| Qty | Part | LCSC |
+|---|---|---|
+| 20 | Kailh MX hot-swap socket CPG151101S11 | C2803348 |
+| 24 | 1N4148W diode, SOD-123 | C81598 |
+| 4 | 10k 0805 resistor | C17414 |
+| 4 | 5.1k 0805 resistor | C27834 |
+| 4 | 100 nF 0805 capacitor | C49678 |
+| 2 | Rotary encoder with push switch, EC11 footprint, 20 mm shaft | C370986 |
+| 2 | 6x6 mm through-hole tactile switch | C381024 |
+| 1 | 2x8 box header, 2.54 mm | C3406 |
+| 20 | MX-style key switches (not assembled, plug in) | |
+| 4 | M3 standoffs (optional) | |
 
 ## Regenerating
 
 Everything here comes from `../tools/gen_breakout.py`. That script builds the
-schematic, places the parts, and routes the board with `../tools/gridroute.py`
-(a small 2-layer grid router). It then writes the PDFs, Gerbers and BOM. It
+schematic and the hot-swap socket footprint, places the parts, and routes the
+board with `../tools/gridroute.py` (a small 2-layer grid router). It then writes
+the PDFs, the Gerbers and the JLCPCB BOM and CPL files. It
 needs KiCad 7 or later (`kicad-cli` and the `pcbnew` Python module).
 
 ```

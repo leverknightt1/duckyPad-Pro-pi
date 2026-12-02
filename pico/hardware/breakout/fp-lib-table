@@ -1,0 +1,3 @@
+(fp_lib_table
+  (lib (name "duckypad_breakout")(type "KiCad")(uri "${KIPRJMOD}/duckypad_breakout.pretty")(options "")(descr "duckyPad breakout"))
+)

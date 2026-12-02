@@ -22,7 +22,8 @@ CLEAR = 0.2         # copper clearance
 MARGIN = 0.1        # extra slack for the grid approximation and 45-degree moves
 EDGE = 0.4          # copper to board edge
 KEEP = CLEAR + TRACK / 2 + MARGIN          # track centre to other copper
-FREE, ALL = -1, -2                          # owner values: free, blocked for every net
+FREE, ALL = -1, -2
+LAYER = {0: pcbnew.F_Cu, 1: pcbnew.B_Cu}                          # owner values: free, blocked for every net
 
 DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)]
 VIA_COST = 12.0
@@ -35,6 +36,7 @@ class Router:
         self.board = board
         self.nx, self.ny = int(w / G) + 1, int(h / G) + 1
         self.owner = np.full((2, self.ny, self.nx), FREE, dtype=np.int32)
+        self.novia = np.zeros((self.ny, self.nx), dtype=bool)   # no vias in or next to any pad
         self.netid, self.netname = {}, []
         self.tracks = []    # (net, layer, [(x, y), ...]) in grid units
         self.vias = []      # (net, x, y)
@@ -46,9 +48,26 @@ class Router:
                     self._mark_shape(pad.GetEffectiveHoleShape(), ALL, KEEP, layers=(0, 1))
                     continue
                 n = self._nid(pad.GetNetname()) if pad.GetNetname() else ALL
-                self._mark_shape(pad.GetEffectiveShape(pcbnew.F_Cu), n, KEEP, layers=(0, 1))
+                layers = self.pad_layers(pad)
+                shape = pad.GetEffectiveShape(LAYER[layers[0]])
+                self._mark_shape(shape, n, KEEP, layers=layers)
+                self._mark_novia(shape, VIA / 2 + CLEAR + MARGIN)
                 if n != ALL:
                     self.pads.append((n, pad))
+
+    @staticmethod
+    def pad_layers(pad):
+        return tuple(l for l in (0, 1) if pad.IsOnLayer(LAYER[l]))
+
+    def _mark_novia(self, shape, keep):
+        bb = shape.BBox()
+        kk = pcbnew.FromMM(keep)
+        for iy in range(max(0, int((pcbnew.ToMM(bb.GetTop()) - keep) / G) - 1),
+                        min(self.ny, int((pcbnew.ToMM(bb.GetBottom()) + keep) / G) + 2)):
+            for ix in range(max(0, int((pcbnew.ToMM(bb.GetLeft()) - keep) / G) - 1),
+                            min(self.nx, int((pcbnew.ToMM(bb.GetRight()) + keep) / G) + 2)):
+                if shape.Collide(pcbnew.VECTOR2I(pcbnew.FromMM(ix * G), pcbnew.FromMM(iy * G)), kk):
+                    self.novia[iy, ix] = True
 
     # ---------------- grid helpers ----------------
     def _nid(self, name):
@@ -95,7 +114,7 @@ class Router:
                         self._claim(layer, y, x, n)
 
     def _pad_cells(self, pad):
-        shape = pad.GetEffectiveShape(pcbnew.F_Cu)
+        shape = pad.GetEffectiveShape(LAYER[self.pad_layers(pad)[0]])
         bb = shape.BBox()
         cells = []
         for iy in range(int(pcbnew.ToMM(bb.GetTop()) / G), int(pcbnew.ToMM(bb.GetBottom()) / G) + 2):
@@ -105,6 +124,8 @@ class Router:
         return cells
 
     def _via_ok(self, x, y, n):
+        if self.novia[y, x]:
+            return False
         for l in (0, 1):
             for dy in (-1, 0, 1):
                 for dx in (-1, 0, 1):
@@ -213,7 +234,7 @@ class Router:
             if len(pads) < 2:
                 continue
             cells = [self._pad_cells(p) for p in pads]
-            tree = {(l, x, y) for l in (0, 1) for (x, y) in cells[0]}
+            tree = {(l, x, y) for l in self.pad_layers(pads[0]) for (x, y) in cells[0]}
             todo = list(range(1, len(pads)))
             while todo:
                 # nearest pad to the current tree first
@@ -221,7 +242,7 @@ class Router:
                 todo.sort(key=lambda i: abs(pads[i].GetPosition().x / 1e6 / G - cx) +
                           abs(pads[i].GetPosition().y / 1e6 / G - cy))
                 i = todo.pop(0)
-                targets = {(l, x, y) for l in (0, 1) for (x, y) in cells[i]}
+                targets = {(l, x, y) for l in self.pad_layers(pads[i]) for (x, y) in cells[i]}
                 p = pads[i].GetPosition()
                 path = self._search(n, tree, targets, (p.x / 1e6 / G, p.y / 1e6 / G))
                 if path is None:

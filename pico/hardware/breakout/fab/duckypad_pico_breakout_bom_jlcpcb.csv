@@ -1,0 +1,9 @@
+Comment,Designator,Footprint,LCSC Part #,Quantity,Description
+1N4148W,"D1,D2,D3,D4,D_R1C1,D_R1C2,D_R1C3,D_R1C4,D_R2C1,D_R2C2,D_R2C3,D_R2C4,D_R3C1,D_R3C2,D_R3C3,D_R3C4,D_R4C1,D_R4C2,D_R4C3,D_R4C4,D_R5C1,D_R5C2,D_R5C3,D_R5C4",D_SOD-123,C81598,24,"1N4148W switching diode, SOD-123"
+MX,"SW_R1C1,SW_R1C2,SW_R1C3,SW_R1C4,SW_R2C1,SW_R2C2,SW_R2C3,SW_R2C4,SW_R3C1,SW_R3C2,SW_R3C3,SW_R3C4,SW_R4C1,SW_R4C2,SW_R4C3,SW_R4C4,SW_R5C1,SW_R5C2,SW_R5C3,SW_R5C4",SW_MX_Hotswap_Kailh,C2803348,20,"Kailh MX hot-swap socket (switches push in, no soldering)"
+10k,"R1,R2,R5,R6",R_0805_2012Metric,C17414,4,Resistor 0805 1%
+5.1k,"R3,R4,R7,R8",R_0805_2012Metric,C27834,4,Resistor 0805 1%
+100nF,"C1,C2,C3,C4",C_0805_2012Metric,C49678,4,Ceramic capacitor 0805 X7R 50 V
+EC11E + switch,"SW_ENC1,SW_ENC2",RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,C370986,2,"Rotary encoder with push switch, 20 mm shaft (Alps EC11E style)"
+TACT 6x6,"SW_MINUS,SW_PLUS",SW_PUSH_6mm,C381024,2,Tactile switch 6x6 mm through-hole
+Ribbon 2x8,J1,IDC-Header_2x08_P2.54mm_Vertical,C3406,1,"2x8 shrouded box header 2.54 mm, through-hole"
